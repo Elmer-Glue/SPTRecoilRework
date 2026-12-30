@@ -34,7 +34,8 @@ namespace SPTRecoilRework.Patches
             }
 
             Player player = firearmController._player;
-            if (player == null) return;
+            if (player == null || player != Util.GetLocalPlayer()) return;
+
             ProceduralWeaponAnimation pwa = player.ProceduralWeaponAnimation;
             ShotEffector shotEffector = pwa.Shootingg;
 
@@ -45,18 +46,13 @@ namespace SPTRecoilRework.Patches
 
             EWeaponClass weaponClass = WeaponHelper.GetWeaponClass(template);
             bool isPistol = WeaponHelper.IsPistol(template);
-            Vector2 recoilVals = WeaponHelper.GetWeaponRecoilValues(WeaponHelper.CurrentFirearmController);
+            Vector2 recoilVals = WeaponHelper.GetWeaponRecoilValues(firearmController);
             float recoilValToUse = isPistol ? recoilVals.y : recoilVals.x;
             Vector2 recoilRange = isPistol ? PistolRecoilSettings.DynamicRangeMinMax.Value : RecoilSettings.DynamicRangeMinMax.Value;
             Vector2 returnMinMax = isPistol ? PistolRecoilSettings.DynamicReturnMinMax.Value : RecoilSettings.DynamicReturnMinMax.Value;
             Vector2 dampingMinMax = isPistol ? PistolRecoilSettings.DynamicDampingMinMax.Value : RecoilSettings.DynamicDampingMinMax.Value;
             float returnModifier = WeaponHelper.GetDynamicRecoilMult(recoilValToUse, recoilRange, returnMinMax, isPistol);
             float dampingModifier = WeaponHelper.GetDynamicRecoilMult(recoilValToUse, recoilRange, dampingMinMax, isPistol);
-
-            if (player != Util.GetLocalPlayer())
-            {
-                return;
-            }
 
             CameraOffsetComponent cameraOffset = PlayerComponents.GetOrAdd<CameraOffsetComponent>(player);
             RealRecoilComponent realRecoil = PlayerComponents.GetOrAdd<RealRecoilComponent>(player);
@@ -134,7 +130,6 @@ namespace SPTRecoilRework.Patches
                 WeaponHelper.CurrentRecoilMult = Vector2.one;
             }
 
-            WeaponHelper.CurrentFirearmController = firearmController;
             WeaponHelper.IsPistolCurrentlyEquipped = isPistol;
             WeaponHelper.CurrentTemplate = template;
             WeaponHelper.CurrentRecoilVals = recoilVals;

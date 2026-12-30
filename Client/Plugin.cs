@@ -11,7 +11,7 @@ using System;
 
 namespace SPTRecoilRework
 {
-    [BepInPlugin("com.pein.camerarecoilmod", "SPTRecoilReworkLegacy", "2.1.0")]
+    [BepInPlugin("com.pein.camerarecoilmod", "SPTRecoilReworkLegacy", "2.2.0")]
     [BepInDependency("com.sptushonka.core")]
     public class Plugin : BasePlugin
     {

@@ -9,16 +9,22 @@ namespace SPTRecoilRework.Components
     {
         public CameraOffsetComponent(System.IntPtr ptr) : base(ptr) { }
 
+        // only the local player gets this component
+        internal static CameraOffsetComponent Local;
+
         public RecoilSpring SlowShakeSpring;
         public RecoilSpring FastShakeSpring;
         public RecoilSpring CameraSpring;
+
+        [HideFromIl2Cpp]
+        public bool IsAtRest => SlowShakeSpring.IsAtRest && FastShakeSpring.IsAtRest && CameraSpring.IsAtRest;
 
         [HideFromIl2Cpp]
         public void DoRecoilShake(Vector2? dir = null, float intensity = 1f)
         {
             Vector2 recoilDir = dir ?? Vector2.zero;
 
-            DebugLogger.Log($"Recoil direction: {recoilDir}");
+            if (DebugLogger.IsEnabled) DebugLogger.Log($"Recoil direction: {recoilDir}");
 
             if (AdditionalCameraRecoilSettings.EnableSlowSpring.Value == true)
             {
@@ -106,10 +112,13 @@ namespace SPTRecoilRework.Components
             SlowShakeSpring = new RecoilSpring();
             FastShakeSpring = new RecoilSpring();
             CameraSpring = new RecoilSpring();
+            Local = this;
         }
 
         private void Update()
         {
+            if (IsAtRest) return;
+
             float dt = Time.deltaTime;
 
             SlowShakeSpring.Update(dt);

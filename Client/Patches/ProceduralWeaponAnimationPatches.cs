@@ -18,9 +18,9 @@ namespace SPTRecoilRework.Patches
         }
 
         [PatchPrefix]
-        private static bool PatchPrefix(ProceduralWeaponAnimation __instance, float deltaTime)
+        private static bool PatchPrefix()
         {
-            return false;
+            return GeneralSettings.AllowGameCameraRecoil.Value;
         }
     }
 
@@ -34,9 +34,14 @@ namespace SPTRecoilRework.Patches
         [PatchPostfix]
         private static void PatchPostfix(ProceduralWeaponAnimation __instance)
         {
+            // only write when there is a tilt to remove, so other mods' values are left alone otherwise
+            if (GeneralSettings.AllowLeanCameraTilt.Value) return;
+
             Vector3 zero = __instance.HandsContainer.CameraRotation.Zero;
-            float lean = GeneralSettings.AllowLeanCameraTilt.Value ? zero.z : 0f;
-            __instance.HandsContainer.CameraRotation.Zero = new Vector3(zero.x, zero.y, lean);
+            if (zero.z == 0f) return;
+
+            zero.z = 0f;
+            __instance.HandsContainer.CameraRotation.Zero = zero;
         }
     }
 
@@ -50,16 +55,8 @@ namespace SPTRecoilRework.Patches
         [PatchPostfix]
         private static void PatchPostfix(ProceduralWeaponAnimation __instance, float dt)
         {
-            Vector2 scale = Vector2.one * 0.01f;
-
-            Player player = Util.GetLocalPlayer();
-            if (player == null) return;
-
-            CameraOffsetComponent cameraShake = player.gameObject.GetComponent<CameraOffsetComponent>();
-            if (cameraShake == null)
-            {
-                return;
-            }
+            CameraOffsetComponent cameraShake = CameraOffsetComponent.Local;
+            if (cameraShake == null || cameraShake.IsAtRest) return;
 
             Vector3 slowShake = cameraShake.SlowShakeSpring.Position;
             Vector3 fastShake = cameraShake.FastShakeSpring.Position;
@@ -68,7 +65,7 @@ namespace SPTRecoilRework.Patches
             Vector3 cameraPosOffset = slowShake + fastShake;
             Vector3 cameraAngOffset = cameraRecoil;
 
-            cameraPosOffset *= scale;
+            cameraPosOffset *= 0.01f;
 
             __instance.HandsContainer.CameraTransform.localPosition += cameraPosOffset;
             __instance.HandsContainer.CameraTransform.localEulerAngles += cameraAngOffset;
@@ -80,6 +77,23 @@ namespace SPTRecoilRework.Patches
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(ProceduralWeaponAnimation), nameof(ProceduralWeaponAnimation.Shoot));
+        }
+
+        // True while another player's shot is being processed. The game processes a shot's recoil
+        // values inside Shoot, and they carry no owner of their own.
+        internal static bool IsOtherPlayersShot { get; private set; }
+
+        [PatchPrefix]
+        private static void PatchPrefix(ProceduralWeaponAnimation __instance)
+        {
+            Player player = __instance.Shootingg?._firearmController?._player;
+            IsOtherPlayersShot = player != null && !player.IsYourPlayer;
+        }
+
+        [PatchFinalizer]
+        private static void PatchFinalizer()
+        {
+            IsOtherPlayersShot = false;
         }
 
         [PatchPostfix]
@@ -115,7 +129,7 @@ namespace SPTRecoilRework.Patches
                 float aimingMult = isAiming ? RealRecoilSettings.RealRecoilAimingMult.Value : 1f;
                 float stanceMult = Util.GetStanceMultiplier(player.Pose);
 
-                DebugLogger.LogInfo($"vertical mult: {verticalMult}, horizontal mult: {horizontalMult}");
+                if (DebugLogger.IsEnabled) DebugLogger.LogInfo($"vertical mult: {verticalMult}, horizontal mult: {horizontalMult}");
 
                 float recoilVertical = weaponRecoil.y * scaleVert * stanceMult * mountedMult * aimingMult * verticalMult * globalVerticalMult;
                 float recoilHorizontal = weaponRecoil.x * scaleHor * stanceMult * mountedMult * aimingMult * horizontalMult * globalHorizontalMult;
@@ -128,7 +142,7 @@ namespace SPTRecoilRework.Patches
                 bool isUsingIrons = WeaponHelper.IsUsingIrons(__instance);
                 float intensity = isUsingIrons ? AdditionalCameraRecoilSettings.AdditionalRecoilIronsMult.Value : AdditionalCameraRecoilSettings.AdditionalRecoilOpticsMult.Value;
 
-                DebugLogger.LogInfo($"isUsingIrons: {isUsingIrons}");
+                if (DebugLogger.IsEnabled) DebugLogger.LogInfo($"isUsingIrons: {isUsingIrons}");
 
                 if (realRecoilDirection == null)
                 {

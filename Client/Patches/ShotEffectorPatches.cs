@@ -17,6 +17,9 @@ namespace SPTRecoilRework.Patches
         [PatchPrefix]
         private static bool PatchPrefix(ShotEffector.RecoilShotVal __instance, ref Vector3 rnd)
         {
+            // bots' shots keep the game's own values
+            if (ShootPatch.IsOtherPlayersShot) return true;
+
             Target processType = __instance.ProcessType;
             bool pistolEquipped = WeaponHelper.IsPistolCurrentlyEquipped;
             Vector2 recoilVals = WeaponHelper.CurrentRecoilVals;

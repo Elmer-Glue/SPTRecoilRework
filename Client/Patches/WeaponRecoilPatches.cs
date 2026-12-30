@@ -17,7 +17,7 @@ namespace SPTRecoilRework.Patches
         public static void PatchPostfix(WeaponRecoil __instance)
         {
             bool isPistol = WeaponHelper.IsPistolCurrentlyEquipped;
-            DebugLogger.LogInfo($"is current wpn pistol: {isPistol}");
+            if (DebugLogger.IsEnabled) DebugLogger.LogInfo($"is current wpn pistol: {isPistol}");
 
             float recoilRotationMult = isPistol ? PistolRecoilSettings.RollMultiplier.Value : RecoilSettings.RollMultiplier.Value;
             float recoilAimingMult = isPistol ? PistolRecoilSettings.RollAimingMultiplier.Value : RecoilSettings.RollAimingMultiplier.Value;

@@ -1,4 +1,4 @@
-﻿using BepInEx.Logging;
+using BepInEx.Logging;
 using SPTRecoilRework.Config.Settings;
 
 namespace SPTRecoilRework.Helpers
@@ -6,11 +6,12 @@ namespace SPTRecoilRework.Helpers
     public class DebugLogger
     {
         public static ManualLogSource Logger { get; set; }
-        private static bool _isDebug => DebugSettings.EnableDebug.Value;
+        // check this before building a message, so nothing is formatted while debugging is off
+        public static bool IsEnabled => DebugSettings.EnableDebug.Value;
 
         public static void Log(string message, LogLevel logLevel = LogLevel.Info)
         {
-            if (!_isDebug) return;
+            if (!IsEnabled) return;
 
             Logger?.Log(logLevel, message);
         }

@@ -31,19 +31,32 @@ namespace SPTRecoilRework.Components
         {
             if (_player == null) return;
 
-            float dt = Time.fixedDeltaTime;
-
             if (RealRecoilSettings.EnableRealRecoilAlternateSystem.Value == true)
             {
+                if (RecoilSpring.IsAtRest) return;
+
+                float dt = Time.fixedDeltaTime;
                 RecoilSpring.Update(dt);
 
-                Vector2 dir = new Vector2(RecoilSpring.Velocity.x, RecoilSpring.Velocity.y) * dt;
+                Vector2 dir = default;
+                dir.x = RecoilSpring.Velocity.x * dt;
+                dir.y = RecoilSpring.Velocity.y * dt;
 
                 _player.Rotate(dir, true);
             }
             else
             {
-                RecoilDirection = Vector2.Lerp(RecoilDirection, Vector2.zero, RealRecoilSettings.RealRecoilDecaySpeed.Value * dt);
+                if (RecoilDirection.x == 0f && RecoilDirection.y == 0f) return;
+
+                float keep = 1f - System.Math.Clamp(RealRecoilSettings.RealRecoilDecaySpeed.Value * Time.fixedDeltaTime, 0f, 1f);
+                RecoilDirection.x *= keep;
+                RecoilDirection.y *= keep;
+
+                if (System.MathF.Abs(RecoilDirection.x) < 0.0001f && System.MathF.Abs(RecoilDirection.y) < 0.0001f)
+                {
+                    RecoilDirection = default;
+                    return;
+                }
 
                 _player.Rotate(RecoilDirection, true);
             }

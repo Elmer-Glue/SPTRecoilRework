@@ -25,7 +25,6 @@ namespace SPTRecoilRework.Helpers
         };
 
         public static WeaponTemplate CurrentTemplate = null;
-        public static Player.FirearmController CurrentFirearmController = null;
         public static Vector2 CurrentRecoilMult = new Vector2(1, 1);
         public static Vector2 CurrentRecoilVals = new Vector2(1, 1);
         public static bool IsPistolCurrentlyEquipped = false;
@@ -54,8 +53,11 @@ namespace SPTRecoilRework.Helpers
             float recoilBack = fc.Weapon.Template.RecoilForceBack;
             float recoilDelta = fc.Weapon.RecoilDelta;
 
-            DebugLogger.LogInfo($"recoilup : {recoilUp}, recoilback: {recoilBack}, recoildelta: {recoilDelta}");
-            DebugLogger.LogInfo($"final recoil: {recoilUp + recoilUp * recoilDelta}, {recoilBack + recoilBack * recoilDelta}");
+            if (DebugLogger.IsEnabled)
+            {
+                DebugLogger.LogInfo($"recoilup : {recoilUp}, recoilback: {recoilBack}, recoildelta: {recoilDelta}");
+                DebugLogger.LogInfo($"final recoil: {recoilUp + recoilUp * recoilDelta}, {recoilBack + recoilBack * recoilDelta}");
+            }
 
             // x = hor, y = vert
             Vector2 recoilValues = new Vector2(

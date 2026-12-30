@@ -1,4 +1,4 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 
 namespace SPTRecoilRework.Config.Settings
 {
@@ -9,6 +9,7 @@ namespace SPTRecoilRework.Config.Settings
         public static ConfigEntry<float> PistolCameraSnap { get; set; }
         public static ConfigEntry<bool> AllowLeanCameraTilt { get; set; }
         public static ConfigEntry<bool> AllowStableRecoil { get; set; }
+        public static ConfigEntry<bool> AllowGameCameraRecoil { get; set; }
 
         public static void Bind(ConfigFile Config, int order, string category)
         {
@@ -19,6 +20,7 @@ namespace SPTRecoilRework.Config.Settings
             PistolCameraSnap = Config.Bind(formattedCategory, "Pistol Camera Snap Speed", 0.5f, new ConfigDescription("Speed at which the weapon's ADS position adjusts to follow the weapon's rotational recoil.", new AcceptableValueRange<float>(0f, 4f), new ConfigurationManagerAttributes { Order = 940 }));
             AllowLeanCameraTilt = Config.Bind(formattedCategory, "Allow Lean Camera Tilt", false, new ConfigDescription("Toggles whether the camera rotates during leaning.", null, new ConfigurationManagerAttributes { Order = 930 }));
             AllowStableRecoil = Config.Bind(formattedCategory, "Allow Vanilla Stable Recoil", true, new ConfigDescription("Allows vanilla recoil stabilization. Affected by hand rotation recoil settings.", null, new ConfigurationManagerAttributes { Order = 920 }));
+            AllowGameCameraRecoil = Config.Bind(formattedCategory, "Allow Game Camera Recoil", false, new ConfigDescription("Lets the game's own camera recoil rotation run. Off matches earlier versions of this mod. Turn on if another mod relies on it.", null, new ConfigurationManagerAttributes { Order = 910 }));
         }
     }
 }
