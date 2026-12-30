@@ -1,4 +1,5 @@
-﻿using EFT;
+using EFT;
+using Il2CppInterop.Runtime.Attributes;
 using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Helpers;
 using UnityEngine;
@@ -7,8 +8,9 @@ namespace SPTRecoilRework.Components
 {
     public class RealRecoilComponent : MonoBehaviour
     {
-        public static RealRecoilComponent Instance { get; private set; }
+        public RealRecoilComponent(System.IntPtr ptr) : base(ptr) { }
 
+        [HideFromIl2Cpp]
         public RecoilSpring RecoilSpring { get; private set; }
         public Vector2 RecoilDirection = Vector2.zero;
         
@@ -16,16 +18,6 @@ namespace SPTRecoilRework.Components
 
         private void Awake()
         {
-            if (Instance != null)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            else
-            {
-                Instance = this;
-            }
-
             _player = GetComponent<Player>();
             RecoilSpring = new RecoilSpring()
             {
@@ -37,6 +29,8 @@ namespace SPTRecoilRework.Components
 
         private void FixedUpdate()
         {
+            if (_player == null) return;
+
             float dt = Time.fixedDeltaTime;
 
             if (RealRecoilSettings.EnableRealRecoilAlternateSystem.Value == true)
@@ -55,6 +49,7 @@ namespace SPTRecoilRework.Components
             }
         }
 
+        [HideFromIl2Cpp]
         public Vector2 ApplyRecoil(float verticalAmount, float horizontalAmount, bool randomHorizontal = true)
         {
             float vertical = verticalAmount;

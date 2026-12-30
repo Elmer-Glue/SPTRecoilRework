@@ -1,7 +1,7 @@
-﻿using EFT;
+using EFT;
 using EFT.Animations;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTRecoilRework.Components;
 using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Helpers;
@@ -53,6 +53,8 @@ namespace SPTRecoilRework.Patches
             Vector2 scale = Vector2.one * 0.01f;
 
             Player player = Util.GetLocalPlayer();
+            if (player == null) return;
+
             CameraOffsetComponent cameraShake = player.gameObject.GetComponent<CameraOffsetComponent>();
             if (cameraShake == null)
             {
@@ -81,28 +83,20 @@ namespace SPTRecoilRework.Patches
         }
 
         [PatchPostfix]
-        private static void PatchPostfix(ProceduralWeaponAnimation __instance, float str)
+        private static void PatchPostfix(ProceduralWeaponAnimation __instance)
         {
             float scaleVert = 0.01f;
             float scaleHor = 0.01f;
 
             ShotEffector shotEffector = __instance.Shootingg;
-            Player.FirearmController fc = shotEffector._firearmController;
-            Player player = fc.gameObject.GetComponent<Player>();
+            Player.FirearmController fc = shotEffector?._firearmController;
+            if (fc == null) return;
 
-            RealRecoilComponent realRecoil = player.gameObject.GetComponent<RealRecoilComponent>();
-            if (realRecoil == null)
-            {
-                DebugLogger.LogWarning("RealRecoilComponent missing, skipping recoil method");
-                return;
-            }
+            Player player = fc._player;
+            if (player == null || !player.IsYourPlayer) return;
 
-            CameraOffsetComponent cameraShake = player.gameObject.GetComponent<CameraOffsetComponent>();
-            if (realRecoil == null)
-            {
-                DebugLogger.LogWarning("CameraOffsetComponent missing, skipping recoil method");
-                return;
-            }
+            RealRecoilComponent realRecoil = PlayerComponents.GetOrAdd<RealRecoilComponent>(player);
+            CameraOffsetComponent cameraShake = PlayerComponents.GetOrAdd<CameraOffsetComponent>(player);
 
             Vector2? realRecoilDirection = null;
 

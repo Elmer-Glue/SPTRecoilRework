@@ -1,17 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <Version>2.1.0</Version>
+        <!-- Build against the DLLs in your install's SPT_Runtime folder, so the mod matches the server it runs on.
+             Override with: dotnet build -p:SPTRuntime="D:\SPT\SPT_Runtime" -->
+        <SPTRuntime Condition="'$(SPTRuntime)' == ''">C:\SPT\SPT_Runtime</SPTRuntime>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="SPTarkov.Server.Core" Version="4.1.2" />
+      <Reference Include="$(SPTRuntime)\SPTarkov.Server.Core.dll;$(SPTRuntime)\SPTarkov.Common.dll;$(SPTRuntime)\SPTarkov.DI.dll;$(SPTRuntime)\SemanticVersioning.dll" Private="false" />
     </ItemGroup>
-
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="xcopy &quot;$(TargetDir)*&quot; &quot;C:\Games\SPT\SPT 41\SPT 41 Game\DEV\SPTRecoilReworkLegacy\_Output\SPT_Runtime\user\mods\SPTRecoilReworkLegacy\&quot; /s /y" />
-  </Target>
 
 </Project>

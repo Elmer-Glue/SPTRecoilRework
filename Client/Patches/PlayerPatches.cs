@@ -1,9 +1,8 @@
-﻿using EFT;
+using EFT;
 using EFT.Animations;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
-using SPTRecoilRework.Components;
+using SPTushonka.Reflection.Patching;
 using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Helpers;
 using System;
@@ -11,25 +10,6 @@ using System.Reflection;
 
 namespace SPTRecoilRework.Patches
 {
-    public class PlayerInitPatch : ModulePatch
-    {
-        protected override MethodBase GetTargetMethod()
-        {
-            return AccessTools.Method(typeof(Player), nameof(Player.Init));
-        }
-
-        [PatchPostfix]
-        public static void PatchPostfix(Player __instance)
-        {
-            if (__instance.IsYourPlayer == true)
-            {
-                __instance.gameObject.AddComponent<RealRecoilComponent>();
-                __instance.gameObject.AddComponent<CameraOffsetComponent>();
-                // __instance.gameObject.AddComponent<LeftStanceComponent>();
-            }
-        }
-    }
-
     public class SetPlayerAimingPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
@@ -42,7 +22,9 @@ namespace SPTRecoilRework.Patches
         {
             if (__instance == null) return; // nre fix
 
-            Player player = __instance.GetComponent<Player>();
+            Player player = __instance._player;
+            if (player == null) return;
+
             bool isYourPlayer = player.IsYourPlayer;
             ProceduralWeaponAnimation pwa = player.ProceduralWeaponAnimation;
             EPointOfView pov = pwa.PointOfView;
@@ -61,24 +43,19 @@ namespace SPTRecoilRework.Patches
             return AccessTools.Method(typeof(Player.FirearmController), nameof(Player.FirearmController.UpdateHipInaccuracy));
         }
 
-        private static bool IsTacEnabled(TacticalCombo tacItem)
-        {
-            return tacItem.Light != null && tacItem.Light.IsActive;
-        }
-
         [PatchPostfix]
         private static void PatchPostfix(Player.FirearmController __instance)
         {
-            Player player = __instance.GetComponent<Player>();
-            BreathEffector breath = player.ProceduralWeaponAnimation.Breath;
+            Player player = __instance._player;
+            if (player == null || !player.IsYourPlayer) return;
 
-            if (!player.IsYourPlayer) return;
+            BreathEffector breath = player.ProceduralWeaponAnimation.Breath;
 
             bool isPistol = WeaponHelper.IsPistolCurrentlyEquipped;
             float onMult = isPistol ? PistolRecoilSettings.HipPenaltyTacOnMult.Value : RecoilSettings.HipPenaltyTacOnMult.Value;
             float offMult = isPistol ? PistolRecoilSettings.HipPenaltyTacOffMult.Value : RecoilSettings.HipPenaltyTacOffMult.Value;
 
-            if (__instance.AimingDevices.Length == 0)
+            if (__instance.AimingDevices == null || __instance.AimingDevices.Length == 0)
             {
                 __instance.HipInaccuracy *= offMult;
                 breath.HipPenalty = __instance.HipInaccuracy;

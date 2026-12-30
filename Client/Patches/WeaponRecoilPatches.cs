@@ -1,5 +1,5 @@
-﻿using HarmonyLib;
-using SPT.Reflection.Patching;
+using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Helpers;
 using System.Reflection;

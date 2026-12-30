@@ -9,8 +9,8 @@ namespace SPTRecoilReworkServerMod
         public string ModGuid { get; init; } = "com.pein.camerarecoilmod";
         public string Name { get; init; } = "Recoil Rework";
         public string Author { get; init; } = "pein";
-        public Version Version { get; init; } = new Version("2.0.0");
-        public Range SptVersion { get; init; } = new Range("~4.1.0");
+        public Version Version { get; init; } = new Version("2.1.0");
+        public Range SptVersion { get; init; } = new Range("~5.0.0");
         public bool HasPrepatcher { get; init; } = false;
         public string? Url { get; init; } = "https://github.com/peinwastaken";
         public string License { get; init; } = "MIT";

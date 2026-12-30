@@ -1,10 +1,10 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using EFT;
 using EFT.Animations;
 using EFT.Animations.NewRecoil;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTRecoilRework.Components;
 using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Data;
@@ -25,13 +25,7 @@ namespace SPTRecoilRework.Patches
         public static void PatchPostfix(
             NewRecoilShotEffect __instance,
             WeaponTemplate template,
-            GlobalConfiguration.AimingConfiguration AimingConfig,
-            Player.FirearmController firearmController,
-            float recoilSuppressionX,
-            float recoilSuppressionY,
-            float recoilSuppressionFactor,
-            float modsFactorRecoil
-        )
+            Player.FirearmController firearmController)
         {
             if (firearmController == null)
             {
@@ -39,7 +33,7 @@ namespace SPTRecoilRework.Patches
                 return;
             }
 
-            Player player = firearmController?.gameObject.GetComponent<Player>();
+            Player player = firearmController._player;
             if (player == null) return;
             ProceduralWeaponAnimation pwa = player.ProceduralWeaponAnimation;
             ShotEffector shotEffector = pwa.Shootingg;
@@ -50,7 +44,6 @@ namespace SPTRecoilRework.Patches
             RecoilProcessBase posRecoil = recoilEffect.HandPositionRecoil;
 
             EWeaponClass weaponClass = WeaponHelper.GetWeaponClass(template);
-            string weaponId = template?.StringId ?? string.Empty;
             bool isPistol = WeaponHelper.IsPistol(template);
             Vector2 recoilVals = WeaponHelper.GetWeaponRecoilValues(WeaponHelper.CurrentFirearmController);
             float recoilValToUse = isPistol ? recoilVals.y : recoilVals.x;
@@ -60,13 +53,13 @@ namespace SPTRecoilRework.Patches
             float returnModifier = WeaponHelper.GetDynamicRecoilMult(recoilValToUse, recoilRange, returnMinMax, isPistol);
             float dampingModifier = WeaponHelper.GetDynamicRecoilMult(recoilValToUse, recoilRange, dampingMinMax, isPistol);
 
-            CameraOffsetComponent cameraOffset = player?.GetComponent<CameraOffsetComponent>();
-            RealRecoilComponent realRecoil = player?.GetComponent<RealRecoilComponent>();
-
-            if (player == null || player != Util.GetLocalPlayer())
+            if (player != Util.GetLocalPlayer())
             {
                 return;
             }
+
+            CameraOffsetComponent cameraOffset = PlayerComponents.GetOrAdd<CameraOffsetComponent>(player);
+            RealRecoilComponent realRecoil = PlayerComponents.GetOrAdd<RealRecoilComponent>(player);
 
             // wtf is this!!!
             float angReturnSpeed = isPistol ? PistolRecoilSettings.RecoilAngReturnSpeed.Value : RecoilSettings.RecoilAngReturnSpeed.Value;

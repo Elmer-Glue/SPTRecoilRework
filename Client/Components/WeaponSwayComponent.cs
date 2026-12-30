@@ -1,4 +1,5 @@
-﻿using SPTRecoilRework.Config.Settings;
+using Il2CppInterop.Runtime.Attributes;
+using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Helpers;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ namespace SPTRecoilRework.Components
 {
     public class WeaponSwayComponent : MonoBehaviour
     {
-        public static WeaponSwayComponent Instance { get; private set; }
+        public WeaponSwayComponent(System.IntPtr ptr) : base(ptr) { }
 
         public RecoilSpring WeaponSwayAngSpring;
         public RecoilSpring WeaponSwayPosSpring;
@@ -15,6 +16,7 @@ namespace SPTRecoilRework.Components
         private Camera _camera;
         private Vector2 _mouseDelta;
 
+        [HideFromIl2Cpp]
         public void DoWeaponSway(Vector2 dir, float dt)
         {
             dir.x *= WeaponSwaySettings.WeaponSwayMult.Value.x;
@@ -27,16 +29,6 @@ namespace SPTRecoilRework.Components
 
         private void Awake()
         {
-            if (Instance != null)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            else
-            {
-                Instance = this;
-            }
-
             WeaponSwayAngSpring = new RecoilSpring();
             WeaponSwayPosSpring = new RecoilSpring();
             CameraOffsetSpring = new RecoilSpring();

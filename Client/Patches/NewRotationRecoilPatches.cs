@@ -1,28 +1,45 @@
-﻿using EFT.Animations;
+using EFT.Animations;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTRecoilRework.Config.Settings;
 using System.Reflection;
 
 namespace SPTRecoilRework.Patches
 {
-    public class SetStableModePatch : ModulePatch
+    // SetStableMode is inlined into its callers on 5.0, so a patch on it never runs.
+    // Clear the flag just before the game reads it instead.
+    public class DisableStableRecoilPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(NewRotationRecoilProcess), nameof(NewRotationRecoilProcess.SetStableMode));
+            return AccessTools.Method(typeof(NewRotationRecoilProcess), nameof(NewRotationRecoilProcess.CalculateRecoil));
         }
 
         [PatchPrefix]
-        private static bool PatchPrefix(NewRotationRecoilProcess __instance, bool enable)
+        private static void PatchPrefix(NewRotationRecoilProcess __instance)
         {
-            if (GeneralSettings.AllowStableRecoil.Value == false)
+            if (!GeneralSettings.AllowStableRecoil.Value)
             {
                 __instance.StableOn = false;
-                return false;
             }
+        }
+    }
 
-            return true;
+    // The impulse added on each shot can also read the flag, and may run before the next CalculateRecoil.
+    public class DisableStableRecoilOnShotPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.DeclaredMethod(typeof(NewRotationRecoilProcess), nameof(NewRotationRecoilProcess.AddAccelerationLimitless));
+        }
+
+        [PatchPrefix]
+        private static void PatchPrefix(NewRotationRecoilProcess __instance)
+        {
+            if (!GeneralSettings.AllowStableRecoil.Value)
+            {
+                __instance.StableOn = false;
+            }
         }
     }
 }

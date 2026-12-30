@@ -1,4 +1,4 @@
-using SPTarkov.Server.Core.Models.Eft.Common.Tables;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace SPTRecoilReworkServerMod.Models
@@ -12,6 +12,6 @@ namespace SPTRecoilReworkServerMod.Models
         public List<string>? WeaponIds { get; set; }
         
         [JsonPropertyName("overrideProperties")]
-        public required TemplateItemProperties OverrideProperties { get; set; }
+        public required JsonElement OverrideProperties { get; set; }
     }
 }
