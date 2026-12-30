@@ -1,4 +1,4 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using EFT;
 using EFT.Animations;
 using EFT.InventoryLogic;
@@ -42,7 +42,7 @@ namespace SPTRecoilRework.Helpers
             // temp
             if (RealRecoilSettings.RealRecoil172Behavior.Value == true)
             {
-                Player player = fc.GetComponent<Player>();
+                Player player = fc._player;
                 ProceduralWeaponAnimation pwa = player.ProceduralWeaponAnimation;
 
                 float recoilStr = pwa.Shootingg.NewShotRecoil.BasicPlayerRecoilRotationStrength.y;
@@ -98,7 +98,8 @@ namespace SPTRecoilRework.Helpers
                     return true;
                 }
 
-                return pwa.CurrentAimingMod.Item is IronSight;
+                // "is" does not see the native type through an interop wrapper
+                return currentAimingMod.Item.TryCast<IronSight>() != null;
             }
             else if (pwa.CurrentScope != null) // sort of a fallback
             {

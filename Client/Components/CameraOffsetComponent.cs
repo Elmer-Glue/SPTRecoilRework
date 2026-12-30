@@ -1,4 +1,5 @@
-﻿using SPTRecoilRework.Config.Settings;
+using Il2CppInterop.Runtime.Attributes;
+using SPTRecoilRework.Config.Settings;
 using SPTRecoilRework.Helpers;
 using UnityEngine;
 
@@ -6,12 +7,13 @@ namespace SPTRecoilRework.Components
 {
     public class CameraOffsetComponent : MonoBehaviour
     {
-        public static CameraOffsetComponent Instance { get; private set; }
+        public CameraOffsetComponent(System.IntPtr ptr) : base(ptr) { }
 
         public RecoilSpring SlowShakeSpring;
         public RecoilSpring FastShakeSpring;
         public RecoilSpring CameraSpring;
 
+        [HideFromIl2Cpp]
         public void DoRecoilShake(Vector2? dir = null, float intensity = 1f)
         {
             Vector2 recoilDir = dir ?? Vector2.zero;
@@ -101,16 +103,6 @@ namespace SPTRecoilRework.Components
 
         private void Awake()
         {
-            if (Instance != null)
-            {
-                Destroy(gameObject);
-                return;
-            }
-            else
-            {
-                Instance = this;
-            }
-
             SlowShakeSpring = new RecoilSpring();
             FastShakeSpring = new RecoilSpring();
             CameraSpring = new RecoilSpring();
