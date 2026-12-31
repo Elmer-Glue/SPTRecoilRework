@@ -18,9 +18,9 @@ namespace SPTRecoilRework.Patches
         }
 
         [PatchPrefix]
-        private static bool PatchPrefix()
+        private static bool PatchPrefix(ProceduralWeaponAnimation __instance)
         {
-            return GeneralSettings.AllowGameCameraRecoil.Value;
+            return GeneralSettings.AllowGameCameraRecoil.Value || !OwnPlayer.Owns(__instance);
         }
     }
 
@@ -35,7 +35,7 @@ namespace SPTRecoilRework.Patches
         private static void PatchPostfix(ProceduralWeaponAnimation __instance)
         {
             // only write when there is a tilt to remove, so other mods' values are left alone otherwise
-            if (GeneralSettings.AllowLeanCameraTilt.Value) return;
+            if (GeneralSettings.AllowLeanCameraTilt.Value || !OwnPlayer.Owns(__instance)) return;
 
             Vector3 zero = __instance.HandsContainer.CameraRotation.Zero;
             if (zero.z == 0f) return;
@@ -56,7 +56,7 @@ namespace SPTRecoilRework.Patches
         private static void PatchPostfix(ProceduralWeaponAnimation __instance, float dt)
         {
             CameraOffsetComponent cameraShake = CameraOffsetComponent.Local;
-            if (cameraShake == null || cameraShake.IsAtRest) return;
+            if (cameraShake == null || cameraShake.IsAtRest || !OwnPlayer.Owns(__instance)) return;
 
             Vector3 slowShake = cameraShake.SlowShakeSpring.Position;
             Vector3 fastShake = cameraShake.FastShakeSpring.Position;
@@ -79,21 +79,17 @@ namespace SPTRecoilRework.Patches
             return AccessTools.Method(typeof(ProceduralWeaponAnimation), nameof(ProceduralWeaponAnimation.Shoot));
         }
 
-        // True while another player's shot is being processed. The game processes a shot's recoil
-        // values inside Shoot, and they carry no owner of their own.
-        internal static bool IsOtherPlayersShot { get; private set; }
-
         [PatchPrefix]
-        private static void PatchPrefix(ProceduralWeaponAnimation __instance)
+        private static void PatchPrefix(ProceduralWeaponAnimation __instance, out bool __state)
         {
-            Player player = __instance.Shootingg?._firearmController?._player;
-            IsOtherPlayersShot = player != null && !player.IsYourPlayer;
+            __state = OwnPlayer.IsCalculatingRecoil;
+            OwnPlayer.IsCalculatingRecoil = OwnPlayer.Is(__instance.Shootingg?._firearmController?._player);
         }
 
         [PatchFinalizer]
-        private static void PatchFinalizer()
+        private static void PatchFinalizer(bool __state)
         {
-            IsOtherPlayersShot = false;
+            OwnPlayer.IsCalculatingRecoil = __state;
         }
 
         [PatchPostfix]

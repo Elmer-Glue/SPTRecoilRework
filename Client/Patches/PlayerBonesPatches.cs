@@ -16,9 +16,9 @@ namespace SPTRecoilRework.Patches
         }
 
         [PatchPrefix]
-        private static void PatchPrefix(ref bool isAiming)
+        private static void PatchPrefix(PlayerBones __instance, ref bool isAiming)
         {
-            if (WeaponHelper.IsPistolCurrentlyEquipped)
+            if (WeaponHelper.IsPistolCurrentlyEquipped && OwnPlayer.Is(__instance.Player))
             {
                 isAiming = false;
             }

@@ -4,7 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>2.2.0</Version>
+        <Version>2.3.0</Version>
         <!-- Build against the DLLs in your install's SPT_Runtime folder, so the mod matches the server it runs on.
              Override with: dotnet build -p:SPTRuntime="D:\SPT\SPT_Runtime" -->
         <SPTRuntime Condition="'$(SPTRuntime)' == ''">C:\SPT\SPT_Runtime</SPTRuntime>

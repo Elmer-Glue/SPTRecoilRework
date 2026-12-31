@@ -34,7 +34,7 @@ namespace SPTRecoilRework.Patches
             }
 
             Player player = firearmController._player;
-            if (player == null || player != Util.GetLocalPlayer()) return;
+            if (!OwnPlayer.Is(player)) return;
 
             ProceduralWeaponAnimation pwa = player.ProceduralWeaponAnimation;
             ShotEffector shotEffector = pwa.Shootingg;
@@ -43,6 +43,7 @@ namespace SPTRecoilRework.Patches
             RecoilProcessBase camAngRecoil = recoilEffect.CameraRotationRecoil;
             NewRotationRecoilProcess angRecoil = recoilEffect.HandRotationRecoil;
             RecoilProcessBase posRecoil = recoilEffect.HandPositionRecoil;
+            OwnPlayer.HandRotationRecoil = angRecoil.Pointer;
 
             EWeaponClass weaponClass = WeaponHelper.GetWeaponClass(template);
             bool isPistol = WeaponHelper.IsPistol(template);
