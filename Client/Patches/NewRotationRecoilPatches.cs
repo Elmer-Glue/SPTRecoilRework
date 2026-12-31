@@ -2,6 +2,7 @@ using EFT.Animations;
 using HarmonyLib;
 using SPTushonka.Reflection.Patching;
 using SPTRecoilRework.Config.Settings;
+using SPTRecoilRework.Helpers;
 using System.Reflection;
 
 namespace SPTRecoilRework.Patches
@@ -18,7 +19,7 @@ namespace SPTRecoilRework.Patches
         [PatchPrefix]
         private static void PatchPrefix(NewRotationRecoilProcess __instance)
         {
-            if (!GeneralSettings.AllowStableRecoil.Value)
+            if (!GeneralSettings.AllowStableRecoil.Value && __instance.Pointer == OwnPlayer.HandRotationRecoil)
             {
                 __instance.StableOn = false;
             }
@@ -36,7 +37,7 @@ namespace SPTRecoilRework.Patches
         [PatchPrefix]
         private static void PatchPrefix(NewRotationRecoilProcess __instance)
         {
-            if (!GeneralSettings.AllowStableRecoil.Value)
+            if (!GeneralSettings.AllowStableRecoil.Value && __instance.Pointer == OwnPlayer.HandRotationRecoil)
             {
                 __instance.StableOn = false;
             }

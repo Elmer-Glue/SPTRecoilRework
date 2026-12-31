@@ -11,7 +11,7 @@ using System;
 
 namespace SPTRecoilRework
 {
-    [BepInPlugin("com.pein.camerarecoilmod", "SPTRecoilReworkLegacy", "2.2.0")]
+    [BepInPlugin("com.pein.camerarecoilmod", "SPTRecoilReworkLegacy", "2.3.0")]
     [BepInDependency("com.sptushonka.core")]
     public class Plugin : BasePlugin
     {
@@ -42,7 +42,10 @@ namespace SPTRecoilRework
             TryEnable(new LerpCameraPatch());
             TryEnable(new RecalculateRecoilOnWeaponSwitchPatch());
             TryEnable(new SetPlayerAimingPatch());
-            TryEnable(new WeaponRecoilInitializePatch());
+            TryEnable(new FixedUpdateScopePatch());
+            TryEnable(new AddRecoilForceScopePatch());
+            TryEnable(new RollCalculatePatch());
+            TryEnable(new RollOnShootPatch());
             TryEnable(new ShiftWeaponRootPatch());
             TryEnable(new UpdateHipAccuracyPatch());
         }
