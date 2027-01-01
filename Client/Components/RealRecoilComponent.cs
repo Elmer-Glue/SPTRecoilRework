@@ -48,7 +48,7 @@ namespace SPTRecoilRework.Components
             {
                 if (RecoilDirection.x == 0f && RecoilDirection.y == 0f) return;
 
-                float keep = 1f - System.Math.Clamp(RealRecoilSettings.RealRecoilDecaySpeed.Value * Time.fixedDeltaTime, 0f, 1f);
+                float keep = 1f - System.Math.Clamp(RealRecoilSettings.RealRecoilDecaySpeed.Value * Time.fixedDeltaTime, 0f, 0.9f);
                 RecoilDirection.x *= keep;
                 RecoilDirection.y *= keep;
 

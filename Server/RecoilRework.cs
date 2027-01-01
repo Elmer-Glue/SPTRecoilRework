@@ -26,28 +26,19 @@ namespace SPTRecoilReworkLegacyServerMod
             string weaponDataPath = Path.Combine(configPath, "weapondata");
             
             List<string> randomStrings = modHelper.GetJsonDataFromFile<List<string>>(configPath, "strings.json");
-            string[] weaponDataJsons = Directory.GetFiles(weaponDataPath);
+            string[] weaponDataJsons = Directory.GetFiles(weaponDataPath, "*.json");
             Dictionary<MongoId, TemplateItem> dbItems = templateTable.Items;
             int configCount = 0;
             
             foreach (string weaponDataJson in weaponDataJsons)
             {
-                foreach (WeaponOverrideConfig overrideConfig in ReadConfigs(weaponDataJson))
+                try
                 {
-                    List<string> weaponIds = [.. overrideConfig.WeaponIds ?? []];
-                    if (overrideConfig.WeaponId != null) weaponIds.Add(overrideConfig.WeaponId);
-
-                    foreach (string weaponId in weaponIds)
-                    {
-                        if (!dbItems.TryGetValue(weaponId, out TemplateItem? item))
-                        {
-                            logger.Warning($"Recoil Rework: unknown weapon id {weaponId} in {Path.GetFileName(weaponDataJson)}");
-                            continue;
-                        }
-
-                        ApplyOverrides(overrideConfig.OverrideProperties, item);
-                        configCount++;
-                    }
+                    configCount += ApplyFile(weaponDataJson, dbItems);
+                }
+                catch (Exception e)
+                {
+                    logger.Warning($"Recoil Rework: skipped {Path.GetFileName(weaponDataJson)}: {e.Message}");
                 }
             }
 
@@ -56,6 +47,31 @@ namespace SPTRecoilReworkLegacyServerMod
             return Task.CompletedTask;
         }
         
+        private int ApplyFile(string path, Dictionary<MongoId, TemplateItem> dbItems)
+        {
+            int count = 0;
+
+            foreach (WeaponOverrideConfig overrideConfig in ReadConfigs(path))
+            {
+                List<string> weaponIds = [.. overrideConfig.WeaponIds ?? []];
+                if (overrideConfig.WeaponId != null) weaponIds.Add(overrideConfig.WeaponId);
+
+                foreach (string weaponId in weaponIds)
+                {
+                    if (!dbItems.TryGetValue(weaponId, out TemplateItem? item))
+                    {
+                        logger.Warning($"Recoil Rework: unknown weapon id {weaponId} in {Path.GetFileName(path)}");
+                        continue;
+                    }
+
+                    ApplyOverrides(overrideConfig.OverrideProperties, item);
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
         // a weapondata file holds either one entry or an array of them
         private List<WeaponOverrideConfig> ReadConfigs(string path)
         {

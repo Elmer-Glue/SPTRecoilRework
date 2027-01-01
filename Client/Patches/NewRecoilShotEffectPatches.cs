@@ -16,6 +16,20 @@ namespace SPTRecoilRework.Patches
 {
     public class RecalculateRecoilOnWeaponSwitchPatch : ModulePatch
     {
+        // what the last equip was applied to, so a settings change can be applied to it straight away
+        private static NewRecoilShotEffect _effect;
+        private static WeaponTemplate _template;
+        private static Player.FirearmController _firearmController;
+
+        // safe to repeat: everything here is assigned, never multiplied onto the previous value
+        internal static void Reapply()
+        {
+            // a holstered or finished-raid controller compares equal to null; the next equip applies settings
+            if (_effect == null || _firearmController == null) return;
+
+            PatchPostfix(_effect, _template, _firearmController);
+        }
+
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(NewRecoilShotEffect), nameof(NewRecoilShotEffect.RecalculateRecoilParamsOnChangeWeapon));
@@ -35,6 +49,10 @@ namespace SPTRecoilRework.Patches
 
             Player player = firearmController._player;
             if (!OwnPlayer.Is(player)) return;
+
+            _effect = __instance;
+            _template = template;
+            _firearmController = firearmController;
 
             ProceduralWeaponAnimation pwa = player.ProceduralWeaponAnimation;
             ShotEffector shotEffector = pwa.Shootingg;

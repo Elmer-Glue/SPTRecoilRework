@@ -11,7 +11,7 @@ using System;
 
 namespace SPTRecoilRework
 {
-    [BepInPlugin("com.pein.camerarecoilmod", "SPTRecoilReworkLegacy", "2.3.0")]
+    [BepInPlugin("com.pein.camerarecoilmod", "SPTRecoilReworkLegacy", "2.4.0")]
     [BepInDependency("com.sptushonka.core")]
     public class Plugin : BasePlugin
     {
@@ -48,6 +48,20 @@ namespace SPTRecoilRework
             TryEnable(new RollOnShootPatch());
             TryEnable(new ShiftWeaponRootPatch());
             TryEnable(new UpdateHipAccuracyPatch());
+
+            Config.SettingChanged += (_, _) => ApplyChangedSettings();
+        }
+
+        private void ApplyChangedSettings()
+        {
+            try
+            {
+                RecalculateRecoilOnWeaponSwitchPatch.Reapply();
+            }
+            catch (Exception e)
+            {
+                Log.LogWarning($"Could not apply the new setting yet, it will apply on weapon switch: {e.Message}");
+            }
         }
 
         // one failing patch should not stop the others from loading

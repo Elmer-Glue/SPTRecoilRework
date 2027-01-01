@@ -28,7 +28,8 @@ namespace SPTRecoilRework.Components
 
             if (AdditionalCameraRecoilSettings.EnableSlowSpring.Value == true)
             {
-                bool useRealRecoil = AdditionalCameraRecoilSettings.SlowSpringUseRealRecoilDir.Value;
+                // with Real Recoil off there is no direction to follow
+                bool useRealRecoil = dir != null && AdditionalCameraRecoilSettings.SlowSpringUseRealRecoilDir.Value;
                 Vector2 slowAng = AdditionalCameraRecoilSettings.SlowSpringAngleMinMax.Value;
 
                 float angle = Random.Range(slowAng.x, slowAng.y);
@@ -61,7 +62,8 @@ namespace SPTRecoilRework.Components
 
             if (AdditionalCameraRecoilSettings.EnableFastSpring.Value == true)
             {
-                bool useRealRecoil = AdditionalCameraRecoilSettings.FastSpringUseRealRecoilDir.Value;
+                // with Real Recoil off there is no direction to follow
+                bool useRealRecoil = dir != null && AdditionalCameraRecoilSettings.FastSpringUseRealRecoilDir.Value;
                 Vector2 fastAng = AdditionalCameraRecoilSettings.FastSpringAngleMinMax.Value;
 
                 float angle = Random.Range(fastAng.x, fastAng.y);

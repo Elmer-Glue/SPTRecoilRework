@@ -1,4 +1,4 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using UnityEngine;
 
 namespace SPTRecoilRework.Config.Settings
@@ -40,7 +40,7 @@ namespace SPTRecoilRework.Config.Settings
             
             RealRecoilVerticalMult = Config.Bind(formattedCategory, "Real Recoil Vertical Mult", 1.2f, new ConfigDescription("Real recoil vertical multiplier.", new AcceptableValueRange<float>(0f, 10f), new ConfigurationManagerAttributes { Order = 860 }));
             RealRecoilHorizontalMult = Config.Bind(formattedCategory, "Real Recoil Horizontal Mult", 0.2f, new ConfigDescription("Real recoil horizontal multiplier.", new AcceptableValueRange<float>(0f, 10f), new ConfigurationManagerAttributes { Order = 850 }));
-            RealRecoilDecaySpeed = Config.Bind(formattedCategory, "Real Recoil Decay Speed", 20f, new ConfigDescription("Real recoil decay speed.", null, new ConfigurationManagerAttributes { Order = 820 }));
+            RealRecoilDecaySpeed = Config.Bind(formattedCategory, "Real Recoil Decay Speed", 20f, new ConfigDescription("Real recoil decay speed.", new AcceptableValueRange<float>(1f, 40f), new ConfigurationManagerAttributes { Order = 820 }));
             EnableRealRecoilAlternateSystem = Config.Bind(formattedCategory, "Enable Alternate Real Recoil", false, new ConfigDescription("Enables an alternate version of real recoil that uses a spring based system and has auto-compensation.", null, new ConfigurationManagerAttributes { Order = 819 }));
             AlternateRealRecoilSpeed = Config.Bind(formattedCategory, "Alternate Real Recoil Spring Speed", 6f, new ConfigDescription("", null, new ConfigurationManagerAttributes { Order = 818 }));
             AlternateRealRecoilStiffness = Config.Bind(formattedCategory, "Alternate Real Recoil Spring Stiffness", 3f, new ConfigDescription("", null, new ConfigurationManagerAttributes { Order = 817 }));

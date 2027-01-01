@@ -1,6 +1,6 @@
 # SPT Recoil Rework (Legacy), ported to SPT 5.0
 
-Built and statically checked against 5.0 assemblies. **Not yet tested in game.**
+Built against SPT 5.0 assemblies. See `CHANGELOG.md` for changes and known limitations.
 
 ## Install
 Copy `BepInEx` and `SPT_Runtime` from the release zip into your SPT 5.0 folder.
